@@ -7,7 +7,7 @@ const SINONIMOS = {
   cortar: ["machete", "cuchillo", "navaja", "sierra", "segueta", "tijera", "filo", "podar"],
   monte: ["machete", "rozar", "maleza", "campo", "selva", "desmalezar"],
   golpear: ["martillo", "maceta", "mazo", "cincel", "clavo"],
-  medir: ["metro", "cinta", "nivel", "escuadra", "calibrador"],
+  medir: ["metro", "cinta", "flexometro", "nivel", "escuadra", "calibrador"],
   ajustar: ["llave", "alicate", "pinza", "destornillador", "copa"]
 };
 
@@ -18,8 +18,6 @@ const els = {
   buscador: document.getElementById("buscador"),
   lista: document.getElementById("lista-herramientas"),
   btnNueva: document.getElementById("btn-nueva"),
-  btnExportar: document.getElementById("btn-exportar"),
-  inputImportar: document.getElementById("input-importar"),
   modal: document.getElementById("modal-form"),
   form: document.getElementById("form-herramienta"),
   modalTitulo: document.getElementById("modal-titulo"),
@@ -118,6 +116,19 @@ function coincideBusqueda(item, consulta) {
   return terminos.some((t) => texto.includes(t));
 }
 
+function parsearValorNumerico(valor = "") {
+  const limpio = String(valor).replace(",", ".").match(/-?\d+(\.\d+)?/);
+  return limpio ? parseFloat(limpio[0]) : 0;
+}
+
+function formatearMoneda(numero) {
+  return Number.isInteger(numero) ? `$${numero}` : `$${numero.toFixed(2)}`;
+}
+
+function calcularValorTotal(lista = herramientas) {
+  return lista.reduce((acc, item) => acc + parsearValorNumerico(item.valor), 0);
+}
+
 function escapeHtml(str = "") {
   return String(str)
     .replace(/&/g, "&amp;")
@@ -128,7 +139,9 @@ function escapeHtml(str = "") {
 
 function renderizar() {
   const total = herramientas.length;
-  els.contador.textContent = `${total} ${total === 1 ? "herramienta registrada" : "herramientas registradas"}`;
+  const valorTotal = calcularValorTotal(herramientas);
+  const etiqueta = total === 1 ? "herramienta" : "herramientas";
+  els.contador.textContent = `${total} ${etiqueta} · Valor total: ${formatearMoneda(valorTotal)}`;
 
   const filtradas = herramientas.filter((item) => coincideBusqueda(item, els.buscador.value));
 
@@ -307,47 +320,6 @@ els.lista.addEventListener("click", async (e) => {
       herramientas = herramientas.filter((h) => h.id !== delId);
       renderizar();
     }
-  }
-});
-
-els.btnExportar.addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify(herramientas, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "roque-herramientas-respaldo.json";
-  a.click();
-  URL.revokeObjectURL(url);
-});
-
-els.inputImportar.addEventListener("change", async (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  try {
-    const datos = JSON.parse(await file.text());
-    if (!Array.isArray(datos)) throw new Error("Formato inválido");
-    for (const item of datos) {
-      if (item && item.nombre) {
-        await guardarItem({
-          id: item.id || `tool-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          nombre: String(item.nombre),
-          uso: String(item.uso || ""),
-          valor: String(item.valor || ""),
-          etiquetas: String(item.etiquetas || ""),
-          imagen: item.imagen || "",
-          caracteristicas: Array.isArray(item.caracteristicas) ? item.caracteristicas : [],
-          actualizado: item.actualizado || Date.now()
-        });
-      }
-    }
-    herramientas = await obtenerTodas();
-    herramientas.sort((a, b) => (b.actualizado || 0) - (a.actualizado || 0));
-    renderizar();
-    alert("Respaldo importado correctamente.");
-  } catch {
-    alert("No se pudo importar el archivo JSON.");
-  } finally {
-    e.target.value = "";
   }
 });
 
