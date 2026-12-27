@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Roque Herramientas</title>
+  <meta name="theme-color" content="#12161d">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-theme="oscuro">
+  <div class="bg-fixed" aria-hidden="true"></div>
+  <div class="bg-overlay" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>Roque Herramientas</h1>
+      <p id="contador-total" class="counter">0 herramientas registradas</p>
+    </div>
+
+    <div class="top-actions">
+      <label class="sr-only" for="selector-tema">Tema de color</label>
+      <select id="selector-tema" class="select-tema" aria-label="Tema de color">
+        <option value="oscuro">Oscuro</option>
+        <option value="claro">Claro</option>
+        <option value="rosado">Rosado</option>
+        <option value="verde">Verde</option>
+        <option value="azul">Azul</option>
+        <option value="morado">Morado</option>
+        <option value="rojo">Rojo</option>
+        <option value="amarillo">Amarillo</option>
+      </select>
+      <button id="btn-nueva" type="button" class="btn btn-primary">+ Nueva</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="search-bar card" aria-label="Buscador">
+      <input
+        id="buscador"
+        type="search"
+        placeholder="Buscar por nombre, uso, valor o ej. cortar, monte, golpear..."
+        autocomplete="off"
+      >
+      <div class="backup-row">
+        <button id="btn-exportar" type="button" class="btn btn-ghost">Exportar JSON</button>
+        <label class="btn btn-ghost file-label">
+          Importar JSON
+          <input id="input-importar" type="file" accept=".json,application/json" hidden>
+        </label>
+      </div>
+    </section>
+
+    <section id="lista-herramientas" class="grid-herramientas" aria-live="polite"></section>
+  </main>
+
+  <dialog id="modal-form" class="modal">
+    <form id="form-herramienta" method="dialog" class="modal-card">
+      <div class="modal-head">
+        <h2 id="modal-titulo">Nueva herramienta</h2>
+        <button id="btn-cerrar-modal" type="button" class="btn-icon" aria-label="Cerrar">✕</button>
+      </div>
+
+      <input id="campo-id" type="hidden">
+
+      <label class="field">
+        <span>Nombre</span>
+        <input id="campo-nombre" type="text" required placeholder="Ej. Machete de monte">
+      </label>
+
+      <div class="two-cols">
+        <label class="field">
+          <span>Uso principal</span>
+          <input id="campo-uso" type="text" required placeholder="Ej. Limpiar maleza y monte">
+        </label>
+        <label class="field">
+          <span>Valor estimado</span>
+          <input id="campo-valor" type="text" required placeholder="Ej. $18 o 18.00">
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Etiquetas / palabras clave</span>
+        <input id="campo-etiquetas" type="text" placeholder="Ej. cortar, monte, filo, acero">
+      </label>
+
+      <label class="field">
+        <span>Fotografía</span>
+        <input id="campo-imagen" type="file" accept="image/*">
+        <div id="preview-wrap" class="preview-wrap">
+          <img id="preview-img" alt="Vista previa de herramienta">
+          <span id="preview-placeholder">Sin imagen cargada</span>
+        </div>
+      </label>
+
+      <div class="field">
+        <div class="features-head">
+          <span>Características (lista numerada 1, 2, 3...)</span>
+          <button id="btn-agregar-caract" type="button" class="btn btn-small">+ Agregar línea</button>
+        </div>
+        <ol id="lista-caract-form" class="caract-form-list"></ol>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" id="btn-cancelar" class="btn btn-ghost">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
