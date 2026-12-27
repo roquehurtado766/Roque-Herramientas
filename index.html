@@ -17,7 +17,7 @@
   <header class="topbar">
     <div class="brand">
       <h1>Roque Herramientas</h1>
-      <p id="contador-total" class="counter">0 herramientas registradas</p>
+      <p id="contador-total" class="counter">0 herramientas · Valor total: $0</p>
     </div>
 
     <div class="top-actions">
@@ -44,13 +44,6 @@
         placeholder="Buscar por nombre, uso, valor o ej. cortar, monte, golpear..."
         autocomplete="off"
       >
-      <div class="backup-row">
-        <button id="btn-exportar" type="button" class="btn btn-ghost">Exportar JSON</button>
-        <label class="btn btn-ghost file-label">
-          Importar JSON
-          <input id="input-importar" type="file" accept=".json,application/json" hidden>
-        </label>
-      </div>
     </section>
 
     <section id="lista-herramientas" class="grid-herramientas" aria-live="polite"></section>
@@ -77,7 +70,7 @@
         </label>
         <label class="field">
           <span>Valor estimado</span>
-          <input id="campo-valor" type="text" required placeholder="Ej. $18 o 18.00">
+          <input id="campo-valor" type="text" required placeholder="Ej. 5 o $5">
         </label>
       </div>
 
